@@ -27,7 +27,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _fetchImages();
   }
 
-  // Ambil gambar dan urutkan dari yang terbaru
   Future<void> _fetchImages() async {
     setState(() => _isLoading = true);
     try {
@@ -42,7 +41,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
-  // Proses upload gambar
   Future<void> _processAndUpload(String path) async {
     setState(() => _isLoading = true);
     try {
@@ -55,7 +53,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         fileOptions: const FileOptions(cacheControl: '3600', upsert: false),
       );
 
-      await _fetchImages(); // Refresh galeri otomatis
+      await _fetchImages();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Upload gagal: $e')));
     } finally {
@@ -83,7 +81,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
-  // Menu popup dari bawah layar saat tombol (+) ditekan
   void _showAddPhotoModal() {
     showModalBottomSheet(
       context: context,
@@ -144,7 +141,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     ),
                   )
                 : GridView.builder(
-                    padding: const EdgeInsets.only(bottom: 80), // Memberi ruang agar gambar bawah tidak tertutup FAB
+                    padding: const EdgeInsets.only(bottom: 80), 
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3, 
                       crossAxisSpacing: 2, 
@@ -157,7 +154,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
                       return GestureDetector(
                         onTap: () async {
-                          // Buka halaman layar penuh, tunggu kembalian (true jika dihapus)
                           final shouldRefresh = await Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -167,13 +163,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
                               ),
                             ),
                           );
-                          
-                          // Jika gambar dihapus di layar penuh, refresh galeri
+                        
                           if (shouldRefresh == true) {
                             _fetchImages();
                           }
                         },
-                        // Hero widget untuk animasi membesar yang mulus
                         child: Hero(
                           tag: file.name,
                           child: Image.network(
@@ -205,10 +199,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 }
-
-// ============================================================================
-// HALAMAN LAYAR PENUH (FULL SCREEN VIEWER)
-// ============================================================================
 class FullScreenImage extends StatefulWidget {
   final String imageUrl;
   final String fileName;
@@ -227,7 +217,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
   bool _isDeleting = false;
 
   Future<void> _deleteImage() async {
-    // Dialog Konfirmasi Hapus
     bool confirm = await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -247,12 +236,10 @@ class _FullScreenImageState extends State<FullScreenImage> {
 
     setState(() => _isDeleting = true);
     try {
-      // Proses hapus dari Supabase
       await Supabase.instance.client.storage.from('galeri').remove([widget.fileName]);
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gambar berhasil dihapus.')));
-        // Kembali ke layar galeri dan beri kode "true" (artinya minta refresh)
         Navigator.pop(context, true); 
       }
     } catch (e) {
@@ -266,9 +253,9 @@ class _FullScreenImageState extends State<FullScreenImage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black, // Latar belakang hitam khas galeri
+      backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: Colors.transparent, // AppBar transparan
+        backgroundColor: Colors.transparent, 
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
@@ -288,17 +275,16 @@ class _FullScreenImageState extends State<FullScreenImage> {
             ),
         ],
       ),
-      extendBodyBehindAppBar: true, // Agar gambar bisa sampai ke atas layar (di balik AppBar)
+      extendBodyBehindAppBar: true, 
       body: Center(
-        // InteractiveViewer memungkinkan pengguna melakukan pinch-to-zoom
         child: InteractiveViewer(
           minScale: 0.5,
           maxScale: 4.0,
           child: Hero(
-            tag: widget.fileName, // Tag Hero harus sama dengan yang ada di GridView
+            tag: widget.fileName, 
             child: Image.network(
               widget.imageUrl,
-              fit: BoxFit.contain, // Pastikan foto tidak terpotong di mode layar penuh
+              fit: BoxFit.contain, 
               width: double.infinity,
               height: double.infinity,
             ),

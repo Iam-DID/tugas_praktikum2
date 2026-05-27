@@ -17,7 +17,6 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   void initState() {
     super.initState();
-    // Initialize the kamera belakang (index 0)
     _controller = CameraController(
       widget.cameras[0],
       ResolutionPreset.high,
@@ -35,12 +34,10 @@ class _CameraScreenState extends State<CameraScreen> {
     try {
       await _initializeControllerFuture;
       
-      // Ambil foto dan simpan ke file sementara
       final XFile photo = await _controller.takePicture();
       
       if (!mounted) return;
       
-      // Kirim path foto kembali ke UploadScreen menggunakan pop
       Navigator.pop(context, photo.path);
     } catch (e) {
       debugPrint('Error taking photo: $e');
@@ -57,10 +54,8 @@ class _CameraScreenState extends State<CameraScreen> {
           if (snapshot.connectionState == ConnectionState.done) {
             return Stack(
               children: [
-                // Menampilkan preview real-time kamera
                 Positioned.fill(child: CameraPreview(_controller)),
                 
-                // Tombol capture di bagian bawah
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
